@@ -3,7 +3,7 @@
  * @see https://github.com/datvt243
  */
 
-import puppeteer, { Browser } from 'puppeteer';
+import puppeteer, { Browser, Page } from 'puppeteer';
 
 import { Response } from 'express';
 import { t, type SupportedLang } from '@/utils/i18n';
@@ -25,6 +25,19 @@ import {
 
 /** `classic` is the pre-existing visual template; `modern` is an additional visual theme (same content, different styling) — see `getHTMLLayout`'s `getStyles`. */
 export type PdfTheme = 'classic' | 'modern';
+
+/**
+ * The classic/modern layouts load Barlow from Google Fonts. `page.pdf()`
+ * otherwise waits for `document.fonts.ready` for the full 30s default, and a
+ * stalled font download fails the whole export; past this bound the PDF
+ * prints with the fallback font instead.
+ */
+const FONT_WAIT_MS = 5000;
+const waitForFonts = (page: Page) =>
+  page.waitForFunction(() => document.fonts.status === 'loaded', { timeout: FONT_WAIT_MS }).then(
+    () => undefined,
+    () => undefined,
+  );
 
 export const createCV = async (data: AggregatedCandidateData, res: Response, options: { theme?: PdfTheme; lang?: SupportedLang } = {}) => {
   let browser: Browser | undefined;
@@ -50,6 +63,7 @@ export const createCV = async (data: AggregatedCandidateData, res: Response, opt
     await page.setContent(contentHTML, {
       waitUntil: 'domcontentloaded',
     });
+    await waitForFonts(page);
 
     const mm = '5mm';
     // Buffer only, never written under public/ — express.static would serve it without auth.
@@ -61,6 +75,7 @@ export const createCV = async (data: AggregatedCandidateData, res: Response, opt
         bottom: mm,
         left: mm,
       },
+      waitForFonts: false,
     });
 
     res.setHeader('Content-Disposition', `attachment; filename="${cvFilename({ cvFileName: data.cvFileName, content: buildAtsContent({ RECORD: data, lang: options.lang ?? 'vi' }), lang: options.lang ?? 'vi' })}"`);
@@ -91,9 +106,10 @@ export const renderPdfBuffer = async (data: AggregatedCandidateData, lang: Suppo
     const page = await browser.newPage();
     const { html: contentHTML } = pageRender(data, 'classic', lang);
     await page.setContent(contentHTML, { waitUntil: 'domcontentloaded' });
+    await waitForFonts(page);
 
     const mm = '5mm';
-    const pdfBuffer = await page.pdf({ format: 'A4', margin: { top: mm, right: mm, bottom: mm, left: mm } });
+    const pdfBuffer = await page.pdf({ format: 'A4', margin: { top: mm, right: mm, bottom: mm, left: mm }, waitForFonts: false });
     return Buffer.from(pdfBuffer);
   } finally {
     await browser.close().catch(() => undefined);
@@ -492,7 +508,7 @@ const getHTMLLayout = (content = '', theme: PdfTheme = 'classic', lang: Supporte
   function getClassicStyles() {
     return `
             <style>
-                html { font-size: 9px; font-family: 'Barlow' }
+                html { font-size: 9px; font-family: 'Barlow', Arial, Helvetica, 'Liberation Sans', sans-serif }
                 body { font-size: 1.4rem }
                 * {
                     line-height: 1.25;
