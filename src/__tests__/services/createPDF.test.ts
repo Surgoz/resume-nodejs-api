@@ -163,6 +163,7 @@ function createFakeBrowser() {
   return {
     newPage: jest.fn().mockResolvedValue({
       setContent: jest.fn().mockResolvedValue(undefined),
+      waitForFunction: jest.fn().mockResolvedValue(undefined),
       pdf: jest.fn().mockResolvedValue(Buffer.from('fake-pdf-bytes')),
     }),
     close: jest.fn().mockResolvedValue(undefined),
@@ -250,6 +251,25 @@ describe('createCV failure handling (issue #225)', () => {
 
     await expect(createCV({ email: 'a@b.com' }, res as any)).rejects.toThrow('Failed to launch the browser process');
     expect(res.status).not.toHaveBeenCalled();
+  });
+});
+
+describe('font wait', () => {
+  afterEach(() => jest.clearAllMocks());
+
+  it.each([
+    ['createCV', (res: ReturnType<typeof createFakeRes>) => createCV({ email: 'a@b.com' }, res as any)],
+    ['renderPdfBuffer', () => renderPdfBuffer({ email: 'a@b.com' } as any)],
+  ])('%s still prints when the web-font wait times out', async (_name, render) => {
+    const browser = createFakeBrowser();
+    (puppeteer.launch as jest.Mock).mockResolvedValue(browser);
+    const page = await browser.newPage();
+    page.waitForFunction.mockRejectedValue(new Error('Waiting failed: 5000ms exceeded'));
+
+    await render(createFakeRes());
+
+    expect(page.waitForFunction).toHaveBeenCalledWith(expect.any(Function), { timeout: 5000 });
+    expect(page.pdf).toHaveBeenCalledWith(expect.objectContaining({ waitForFonts: false }));
   });
 });
 
