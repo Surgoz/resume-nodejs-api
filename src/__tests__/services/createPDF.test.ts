@@ -11,6 +11,17 @@ import { cvFilename } from '@/services/createPDF.ats';
 import puppeteer from 'puppeteer';
 
 describe('pageRender', () => {
+  it.each(['classic', 'modern'] as const)('sets a localized document title for the %s PDF (#544)', (theme) => {
+    const candidate = { email: 'test@example.com', firstName: 'John', lastName: 'Doe' };
+    for (const [lang, title] of [['vi', 'Sơ yếu lý lịch'], ['en', 'Curriculum vitae']] as const) {
+      const { html } = pageRender(candidate, theme, lang);
+      const head = html.split('</head>')[0];
+      expect(head).toContain(`<title>${title}</title>`);
+      expect(head).not.toContain('rel="icon"');
+      expect(head).not.toContain('normalize.min.css');
+    }
+  });
+
   it('renders career and careerGoal into the PDF content (issue #87)', () => {
     const { html } = pageRender({
       email: 'test@example.com',
