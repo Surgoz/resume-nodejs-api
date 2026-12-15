@@ -214,6 +214,7 @@ export default {
     notApplicableClassic: 'Not applicable to the classic template (it sets no PDF metadata and no standard section headings).',
   },
   cv: {
+    documentTitle: 'Curriculum vitae',
     summary: 'Summary',
     skills: 'Skills',
     experience: 'Experience',

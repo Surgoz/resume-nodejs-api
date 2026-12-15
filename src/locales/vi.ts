@@ -214,6 +214,7 @@ export default {
     notApplicableClassic: 'Không áp dụng cho mẫu classic (mẫu này không có metadata PDF và tiêu đề mục chuẩn).',
   },
   cv: {
+    documentTitle: 'Sơ yếu lý lịch',
     summary: 'Tóm tắt',
     skills: 'Kỹ năng',
     experience: 'Kinh nghiệm làm việc',
