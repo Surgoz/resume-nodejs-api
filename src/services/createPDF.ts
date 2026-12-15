@@ -486,9 +486,7 @@ const getHTMLLayout = (content = '', theme: PdfTheme = 'classic', lang: Supporte
                 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
                 <meta name="description"/>
                 <meta name="keywords"/>
-                <link rel="icon" href="/>
-                <title>Download CV</title>
-                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css"/>
+                <title>${t('cv.documentTitle', lang)}</title>
                 <link rel="preconnect" href="https://fonts.googleapis.com"/>
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
                 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
