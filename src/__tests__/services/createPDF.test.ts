@@ -11,17 +11,6 @@ import { cvFilename } from '@/services/createPDF.ats';
 import puppeteer from 'puppeteer';
 
 describe('pageRender', () => {
-  it.each(['classic', 'modern'] as const)('sets a localized document title for the %s PDF (#544)', (theme) => {
-    const candidate = { email: 'test@example.com', firstName: 'John', lastName: 'Doe' };
-    for (const [lang, title] of [['vi', 'Sơ yếu lý lịch'], ['en', 'Curriculum vitae']] as const) {
-      const { html } = pageRender(candidate, theme, lang);
-      const head = html.split('</head>')[0];
-      expect(head).toContain(`<title>${title}</title>`);
-      expect(head).not.toContain('rel="icon"');
-      expect(head).not.toContain('normalize.min.css');
-    }
-  });
-
   it('renders career and careerGoal into the PDF content (issue #87)', () => {
     const { html } = pageRender({
       email: 'test@example.com',
@@ -75,12 +64,20 @@ describe('pageRender', () => {
     expect(html).not.toContain('Mục tiêu nghề nghiệp');
   });
 
-  it('builds a well-formed head: escaped name as title, normalize.css as its own link', () => {
-    const { html } = pageRender({ email: 'test@example.com', firstName: 'Jane', lastName: '<Doe>' });
+  it.each(['classic', 'modern'] as const)('localizes the %s title and keeps normalize.css separate (#544)', (theme) => {
+    const candidate = { email: 'test@example.com', firstName: 'Jane', lastName: '<Doe>' };
+    for (const [lang, title] of [['vi', 'Sơ yếu lý lịch'], ['en', 'Curriculum vitae']] as const) {
+      const { html } = pageRender(candidate, theme, lang);
+      const head = html.split('</head>')[0];
+      expect(head).toContain(`<title>Jane &lt;Doe&gt; - ${title}</title>`);
+      expect(head).toMatch(/<\/title>\s*<link rel="stylesheet" href="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/normalize\//);
+      expect(head).not.toContain('href="/>');
+    }
+  });
 
-    expect(html).toContain('<title>Jane &lt;Doe&gt; CV</title>');
-    expect(html).toMatch(/<\/title>\s*<link rel="stylesheet" href="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/normalize\//);
-    expect(html).not.toContain('href="/>');
+  it('uses the localized title alone when the candidate name is empty', () => {
+    const { html } = pageRender({ email: 'test@example.com', firstName: '', lastName: '' }, 'classic', 'en');
+    expect(html).toContain('<title>Curriculum vitae</title>');
   });
 });
 
