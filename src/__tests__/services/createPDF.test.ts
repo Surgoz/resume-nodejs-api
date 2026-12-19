@@ -74,6 +74,14 @@ describe('pageRender', () => {
     expect(html).toContain('ĐỊNH HƯỚNG NGHỀ NGHIỆP');
     expect(html).not.toContain('Mục tiêu nghề nghiệp');
   });
+
+  it('builds a well-formed head: escaped name as title, normalize.css as its own link', () => {
+    const { html } = pageRender({ email: 'test@example.com', firstName: 'Jane', lastName: '<Doe>' });
+
+    expect(html).toContain('<title>Jane &lt;Doe&gt; CV</title>');
+    expect(html).toMatch(/<\/title>\s*<link rel="stylesheet" href="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/normalize\//);
+    expect(html).not.toContain('href="/>');
+  });
 });
 
 describe('formatDate padding regression (doctrine/standards/pdf-export-standard.md rule 4)', () => {

@@ -7,7 +7,7 @@ import puppeteer, { Browser, Page } from 'puppeteer';
 
 import { Response } from 'express';
 import { t, type SupportedLang } from '@/utils/i18n';
-import { buildAtsContent, cvFilename, languageLine, splitSkills } from '@/services/createPDF.ats';
+import { buildAtsContent, cvFilename, escapeHtml, languageLine, splitSkills } from '@/services/createPDF.ats';
 import {
   informationPersonal,
   Skill,
@@ -142,7 +142,7 @@ export const pageRender = (RECORD: AggregatedCandidateData, theme: PdfTheme = 'c
   _content += _.renderForeignLanguages(generalInformation?.foreignLanguages || []);
   _content += _.renderReferences(references);
 
-  const html = getHTMLLayout(_content, theme, lang);
+  const html = getHTMLLayout(_content, theme, lang, `${candidate.firstName} ${candidate.lastName}`.trim());
   return {
     email: candidate?.email || 'resume',
     html,
@@ -476,7 +476,7 @@ const _helper = (lang: SupportedLang) => {
   };
 };
 
-const getHTMLLayout = (content = '', theme: PdfTheme = 'classic', lang: SupportedLang = 'vi') => {
+const getHTMLLayout = (content = '', theme: PdfTheme = 'classic', lang: SupportedLang = 'vi', fullName = '') => {
   const htmlContent = `
         <!DOCTYPE html>
         <html lang="${lang}">
@@ -486,7 +486,8 @@ const getHTMLLayout = (content = '', theme: PdfTheme = 'classic', lang: Supporte
                 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
                 <meta name="description"/>
                 <meta name="keywords"/>
-                <title>${t('cv.documentTitle', lang)}</title>
+                <title>${escapeHtml([fullName, t('cv.documentTitle', lang)].filter(Boolean).join(' - '))}</title>
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css"/>
                 <link rel="preconnect" href="https://fonts.googleapis.com"/>
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
                 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
