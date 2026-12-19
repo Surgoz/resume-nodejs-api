@@ -29,3 +29,4 @@
 2026-12-05T09:29:24Z role=verifier outcome=SEAL node=cv-snapshot-account-fields rerun=none spawn=fresh hub_bytes_before=101848 hub_bytes_after=  101846
 2026-12-12T17:37:29Z role=verifier outcome=REOPEN node=fix-pdf-font-timeout rerun=none spawn=fresh hub_bytes_before=102004 hub_bytes_after=102495
 2026-12-12T17:39:09Z role=verifier outcome=SEAL node=fix-pdf-font-timeout rerun=none spawn=resumed hub_bytes_before=102004 hub_bytes_after=101972
+2026-12-19T13:32:59Z role=verifier outcome=SEAL node=fix-540-pdf-icon-link rerun=none spawn=fresh hub_bytes_before=101972 hub_bytes_after=  101940
